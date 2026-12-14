@@ -1,17 +1,17 @@
 {
   "schemaVersion": 1,
   "label": "NeetCode",
-  "message": "10 problems tracked",
+  "message": "11 problems tracked",
   "color": "0A66C2",
   "cacheSeconds": 300,
-  "problemCount": 10,
-  "submissionCount": 18,
+  "problemCount": 11,
+  "submissionCount": 19,
   "languageBreakdown": {
     "cpp": 2,
     "java": 12,
-    "py": 4
+    "py": 5
   },
-  "lastUpdatedUtc": "2026-12-14T17:04:17+00:00",
+  "lastUpdatedUtc": "2026-12-14T18:08:26+00:00",
   "countingMethod": "unique problem folders containing synced submission files",
   "source": "NeetCode GitHub Sync"
 }
