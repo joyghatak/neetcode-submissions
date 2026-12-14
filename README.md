@@ -40,6 +40,19 @@ Python For Beginners/python-hello-world/submission-0.py
 
 ---
 
+## Progress tracker
+
+The repository publishes a machine-readable progress summary in [stats.json](./stats.json).
+
+- **Unique problems:** counts each problem folder once, even when it contains multiple attempts or language variants.
+- **Submission files:** counts every synced submission file.
+- **Automatic refresh:** the GitHub Actions workflow at .github/workflows/refresh-neetcode-progress.yml recalculates the summary whenever NeetCode GitHub Sync pushes a submission file.
+- **Solved-count accuracy:** configure NeetCode GitHub Sync to publish **Accepted only** submissions. If all attempts are synced, the unique-folder total represents tracked problems, not necessarily accepted solves.
+
+The profile README and portfolio read this shared summary.
+
+---
+
 ## Supported languages
 
 | Language | Extension |
