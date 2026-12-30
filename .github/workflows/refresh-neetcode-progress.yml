@@ -6,39 +6,63 @@ on:
       - main
     paths:
       - "**/submission-*.*"
+      - ".github/workflows/refresh-neetcode-progress.yml"
+  schedule:
+    # Recovery run in case a push-triggered run is skipped or delayed.
+    - cron: "*/10 * * * *"
   workflow_dispatch:
 
 permissions:
   contents: write
 
-concurrency:
-  group: neetcode-progress
-  cancel-in-progress: false
-
 jobs:
   update-progress:
     name: Recalculate unique NeetCode problems
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
-      - name: Check out submissions
+      - name: Check out latest submissions
         uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
 
       - name: Set up Python
         uses: actions/setup-python@v5
         with:
           python-version: "3.12"
 
-      - name: Generate progress JSON
-        run: python .github/scripts/update_neetcode_stats.py
-
-      - name: Commit updated progress
+      - name: Generate and publish progress safely
+        shell: bash
         run: |
+          set -euo pipefail
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add stats.json
-          if git diff --cached --quiet; then
-            echo "Progress has not changed; nothing to commit."
-            exit 0
-          fi
-          git commit -m "chore: refresh NeetCode progress [skip ci]"
-          git push
+
+          # Recalculate from the newest main branch on every retry. This avoids
+          # publishing stale counts when multiple NeetCode submissions arrive
+          # close together and their workflow runs overlap.
+          for attempt in 1 2 3 4 5; do
+            echo "Publish attempt ${attempt}/5"
+            git fetch origin main
+            git reset --hard origin/main
+
+            python .github/scripts/update_neetcode_stats.py
+            git add stats.json
+
+            if git diff --cached --quiet; then
+              echo "Progress is already up to date."
+              exit 0
+            fi
+
+            git commit -m "chore: refresh NeetCode progress [skip ci]"
+            if git push origin HEAD:main; then
+              echo "NeetCode progress published successfully."
+              exit 0
+            fi
+
+            echo "Push raced with another update; refreshing and retrying."
+            sleep 3
+          done
+
+          echo "Could not publish progress after 5 attempts."
+          exit 1
